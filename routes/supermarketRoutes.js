@@ -1,0 +1,12 @@
+const express = require('express');
+const { requireAdmin } = require('../middleware/auth');
+const { adminLimiter } = require('../middleware/rateLimit');
+const { rejectMongoOperators } = require('../middleware/validate');
+const ctrl = require('../controllers/supermarketController');
+const router = express.Router();
+router.use(adminLimiter, requireAdmin, rejectMongoOperators);
+router.get('/dashboard', ctrl.dashboard);
+router.get('/orders', ctrl.listOrders); router.post('/orders/test', ctrl.createTestOrder); router.delete('/orders/test', ctrl.deleteTestOrders); router.get('/orders/:id', ctrl.getOrder); router.patch('/orders/:id/status', ctrl.updateStatus); router.post('/orders/:id/assign-rider', ctrl.assignRider); router.post('/orders/:id/reassign-rider', ctrl.assignRider); router.post('/orders/:id/cancel-assignment', ctrl.cancelAssignment);
+router.get('/deliveries', (req, res, next) => ctrl.deliveries({ ...req, params: { ...req.params, type: 'active' } }, res, next)); router.get('/deliveries/active', (req, res, next) => ctrl.deliveries({ ...req, params: { ...req.params, type: 'active' } }, res, next)); router.get('/deliveries/completed', (req, res, next) => ctrl.deliveries({ ...req, params: { ...req.params, type: 'completed' } }, res, next)); router.get('/deliveries/failed', (req, res, next) => ctrl.deliveries({ ...req, params: { ...req.params, type: 'failed' } }, res, next));
+router.get('/riders', ctrl.riders); router.get('/reports', ctrl.reports); router.get('/integration/settings', ctrl.getSettings); router.patch('/integration/settings', ctrl.saveSettings); router.post('/integration/test', ctrl.testConnection); router.post('/integration/sync', ctrl.syncKarpagamOrders); router.get('/statuses', ctrl.statuses);
+module.exports = router;

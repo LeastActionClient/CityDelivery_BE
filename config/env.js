@@ -42,6 +42,12 @@ const env = {
     folder: process.env.CLOUDINARY_FOLDER || 'city-delivery-services/requests',
   },
   adminApiKey: process.env.ADMIN_API_KEY,
+  supermarketSecretsKey: process.env.SUPERMARKET_SECRETS_KEY || process.env.ADMIN_API_KEY,
+  karpagam: {
+    baseUrl: process.env.KARPAGAM_API_BASE_URL || 'https://qrvdilvltizqohwczhgk.supabase.co/functions/v1/partner_api',
+    apiKey: process.env.KARPAGAM_API_KEY,
+    webhookSecret: process.env.KARPAGAM_WEBHOOK_SECRET,
+  },
   riderSensitiveApiKey: process.env.RIDER_SENSITIVE_API_KEY,
   franchise: {
     defaultAdminRole: (process.env.FRANCHISE_ADMIN_DEFAULT_ROLE || 'owner').toLowerCase(),

@@ -12,8 +12,11 @@ const riderRoutes = require('./routes/riderRoutes');
 const riderAdminRoutes = require('./routes/riderAdminRoutes');
 const franchiseRoutes = require('./routes/franchiseRoutes');
 const franchiseAdminRoutes = require('./routes/franchiseAdminRoutes');
-const siteRoutes = require('./routes/siteRoutes');
 const siteAdminRoutes = require('./routes/siteAdminRoutes');
+const supermarketRoutes = require('./routes/supermarketRoutes');
+const supermarketIntegrationRoutes = require('./routes/supermarketIntegrationRoutes');
+const supermarketController = require('./controllers/supermarketController');
+const siteRoutes = require('./routes/siteRoutes');
 
 const app = express();
 
@@ -40,12 +43,15 @@ app.use(
       if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normalized)) return cb(null, true);
       cb(new Error('Not allowed by CORS'));
     },
-    methods: ['GET', 'POST', 'PATCH', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'x-api-key', 'x-rider-sensitive-key', 'x-admin-actor', 'x-admin-role'],
     optionsSuccessStatus: 204,
     maxAge: 600,
   })
 );
+
+// Karpagam signs the exact raw request body; verification must happen before JSON parsing.
+app.post('/api/integrations/supermarket/webhook', apiLimiter, express.raw({ type: 'application/json', limit: '1mb' }), supermarketController.karpagamWebhook);
 
 app.use(express.json({ limit: '20kb' }));
 app.use(express.urlencoded({ extended: false, limit: '20kb' }));
@@ -77,8 +83,10 @@ app.use('/api/riders', riderRoutes);
 app.use('/api/admin', riderAdminRoutes);
 app.use('/api/franchises', franchiseRoutes);
 app.use('/api/admin', franchiseAdminRoutes);
-app.use('/api/site', siteRoutes);
 app.use('/api/admin', siteAdminRoutes);
+app.use('/api/site', siteRoutes);
+app.use('/api/supermarket', supermarketRoutes);
+app.use('/api/integrations/supermarket', supermarketIntegrationRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
