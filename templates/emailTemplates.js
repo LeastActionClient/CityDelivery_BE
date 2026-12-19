@@ -325,6 +325,15 @@ function riderStatusUpdateEmail(r, { heading, preheader, intro, note, statusUrl,
   };
 }
 
+function riderCredentialsEmail(r, password, loginUrl) {
+  const body = section('Rider login credentials', row('Rider ID', r.riderId || '—') + row('Login mobile', r.contactInformation?.mobile || '—') + row('Temporary password', password));
+  return {
+    subject: 'Your City Delivery rider login is ready',
+    html: layout({ preheader: 'Your rider account login details are ready.', heading: 'Rider login ready', intro: `Hi ${esc(r.personalInformation?.fullName)}, your rider account is active.`, body: body + `<tr><td style="padding-top:20px;font-size:14px;line-height:1.6;color:${BRAND.text};">Please keep this password private and change it after your first login.</td></tr>` + statusButton(loginUrl, 'Open rider login'), footer: 'If you did not expect this email, contact City Delivery Services.' }),
+    text: `Hi ${r.personalInformation?.fullName},\n\nYour rider account is active.\n\nRider ID: ${r.riderId || '—'}\nLogin mobile: ${r.contactInformation?.mobile || '—'}\nTemporary password: ${password}\n\nLogin: ${loginUrl}\n\nPlease keep this password private and change it after your first login.\n\n— City Delivery Services`,
+  };
+}
+
 function ownerFranchiseApplicationEmail(r) {
   const fee = r.feeSnapshot
     ? `${r.feeSnapshot.currency || 'INR'} ${Number(r.feeSnapshot.amount || 0).toLocaleString('en-IN')} · ${r.feeSnapshot.refundPolicy || ''}`
@@ -482,6 +491,7 @@ module.exports = {
   ownerRiderApplicationEmail,
   riderSubmissionEmail,
   riderStatusUpdateEmail,
+  riderCredentialsEmail,
   ownerFranchiseApplicationEmail,
   franchiseSubmissionEmail,
   franchiseStatusUpdateEmail,

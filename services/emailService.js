@@ -14,6 +14,7 @@ const {
   ownerFranchiseApplicationEmail,
   franchiseSubmissionEmail,
   franchiseStatusUpdateEmail,
+  riderCredentialsEmail,
 } = require('../templates/emailTemplates');
 
 let transporter;
@@ -202,6 +203,18 @@ async function notifyRiderUpdate(doc, type) {
   }
   await doc.save();
   return state.status;
+}
+
+async function sendRiderCredentials(doc, password) {
+  const to = doc.contactInformation?.email;
+  if (!to) return 'not_configured';
+  try {
+    await sendMail({ to, replyTo: env.ownerEmail, ...riderCredentialsEmail(doc, password, `${env.frontendUrl}/rider/login`) });
+    return 'sent';
+  } catch (err) {
+    console.error(`[mail] rider credentials failed for ${doc.applicationId}:`, shortError(err));
+    return 'failed';
+  }
 }
 
 function franchiseStatusUrl() {
@@ -469,6 +482,7 @@ module.exports = {
   notifyContact,
   notifyRiderApplication,
   notifyRiderUpdate,
+  sendRiderCredentials,
   riderUpdateDue,
   notifyFranchiseApplication,
   notifyFranchiseUpdate,

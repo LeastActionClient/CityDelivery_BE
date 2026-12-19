@@ -5,6 +5,8 @@ const supermarketDeliverySchema = new mongoose.Schema({
   rider: { type: mongoose.Schema.Types.ObjectId, ref: 'RiderApplication', default: null, index: true },
   assignmentStatus: { type: String, enum: ['UNASSIGNED', 'ASSIGNED', 'CANCELLED'], default: 'UNASSIGNED' },
   assignedAt: Date,
+  acceptanceDeadline: Date,
+  rejectionHistory: [{ rider: { type: mongoose.Schema.Types.ObjectId, ref: 'RiderApplication' }, reason: String, createdAt: { type: Date, default: Date.now } }],
   pickupTime: Date,
   deliveryTime: Date,
   deliveryDurationMinutes: Number,

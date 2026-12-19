@@ -109,6 +109,8 @@ const riderApplicationSchema = new mongoose.Schema(
     },
 
     active: { type: Boolean, default: false },
+    passwordHash: { type: String, default: '' },
+    deviceTokens: { type: [String], default: [] },
     approvedAt: Date,
     approvedBy: { type: String, trim: true, maxlength: 120, default: '' },
     activatedAt: Date,

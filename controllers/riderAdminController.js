@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const RiderApplication = require('../models/RiderApplication');
 const RiderAuditLog = require('../models/RiderAuditLog');
 const RiderSetting = require('../models/RiderSetting');
@@ -5,7 +6,7 @@ const AppError = require('../utils/AppError');
 const { RIDER_STATUSES, RIDER_VEHICLE_TYPES } = require('../utils/constants');
 const { generateRiderId } = require('../utils/generateRiderIds');
 const { cleanText } = require('../utils/sanitize');
-const { notifyRiderApplication, notifyRiderUpdate, riderUpdateDue } = require('../services/emailService');
+const { notifyRiderApplication, notifyRiderUpdate, sendRiderCredentials, riderUpdateDue } = require('../services/emailService');
 const { env } = require('../config/env');
 const {
   getRiderSettings,
@@ -186,6 +187,11 @@ exports.adminSetActivation = async (req, res, next) => {
       throw new AppError('Only approved applications can be activated.', 422);
     }
     if (active && !doc.riderId) doc.riderId = generateRiderId();
+    if (active && req.body.password) {
+      const password = String(req.body.password);
+      if (password.length < 8) throw new AppError('Rider password must be at least 8 characters.', 422);
+      doc.passwordHash = crypto.createHash('sha256').update(password).digest('hex');
+    }
     doc.active = active;
     if (active) {
       doc.activatedAt = new Date();
@@ -196,11 +202,15 @@ exports.adminSetActivation = async (req, res, next) => {
     }
     await doc.save();
     await audit(doc, active ? 'RIDER_ACTIVATED' : 'RIDER_DEACTIVATED', actor, { riderId: doc.riderId });
-    if (active) await notifyRiderUpdate(doc, 'activation');
+    let credentialsEmail = 'not_sent';
+    if (active) {
+      await notifyRiderUpdate(doc, 'activation');
+      if (req.body.password) credentialsEmail = await sendRiderCredentials(doc, String(req.body.password));
+    }
 
     res.json({
       success: true,
-      message: active ? 'Rider activated.' : 'Rider deactivated.',
+      message: active ? `Rider activated. Login credentials email: ${credentialsEmail}.` : 'Rider deactivated.',
       data: sanitizeAdminApplication(doc, { sensitive: Boolean(req.riderSensitiveAccess) }),
     });
   } catch (err) {
