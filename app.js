@@ -9,6 +9,7 @@ const requestRoutes = require('./routes/requestRoutes');
 const contactRoutes = require('./routes/contactRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const riderRoutes = require('./routes/riderRoutes');
+const riderAppRoutes = require('./routes/riderAppRoutes');
 const riderAdminRoutes = require('./routes/riderAdminRoutes');
 const franchiseRoutes = require('./routes/franchiseRoutes');
 const franchiseAdminRoutes = require('./routes/franchiseAdminRoutes');
@@ -44,7 +45,7 @@ app.use(
       cb(new Error('Not allowed by CORS'));
     },
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'x-api-key', 'x-rider-sensitive-key', 'x-admin-actor', 'x-admin-role'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'x-api-key', 'x-rider-sensitive-key', 'x-admin-actor', 'x-admin-role'],
     optionsSuccessStatus: 204,
     maxAge: 600,
   })
@@ -80,6 +81,7 @@ app.use('/api/requests', requestRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/riders', riderRoutes);
+app.use('/api/rider', riderAppRoutes);
 app.use('/api/admin', riderAdminRoutes);
 app.use('/api/franchises', franchiseRoutes);
 app.use('/api/admin', franchiseAdminRoutes);
