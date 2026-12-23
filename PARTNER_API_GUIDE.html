@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>City Delivery Services - Partner API Guide</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm; }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; color: #1d2a24; line-height: 1.55; font-size: 11pt; }
+    h1 { color: #173d31; font-size: 28pt; margin: 0 0 8px; }
+    h2 { color: #173d31; border-bottom: 2px solid #ffc928; padding-bottom: 5px; margin-top: 26px; }
+    h3 { color: #245e4b; margin-top: 20px; }
+    .cover { background: #173d31; color: white; padding: 28px; border-radius: 12px; margin-bottom: 22px; }
+    .cover h1 { color: #ffc928; }
+    .cover p { margin: 5px 0; }
+    .notice { background: #fff7d0; border-left: 5px solid #ffc928; padding: 12px 15px; margin: 14px 0; }
+    .safe { background: #e9f7ef; border-left: 5px solid #2d9b62; padding: 12px 15px; margin: 14px 0; }
+    code, pre { font-family: Menlo, Consolas, monospace; font-size: 9pt; }
+    code { background: #f1f3f2; padding: 2px 4px; border-radius: 3px; }
+    pre { background: #f4f6f5; border: 1px solid #dfe5e1; border-radius: 6px; padding: 12px; white-space: pre-wrap; word-break: break-word; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 18px; }
+    th { background: #173d31; color: white; text-align: left; }
+    th, td { border: 1px solid #d9e0dc; padding: 7px 8px; vertical-align: top; }
+    tr:nth-child(even) { background: #f7f9f8; }
+    .method { color: #126b45; font-weight: 800; }
+    .small { color: #59665f; font-size: 9pt; }
+    ul { padding-left: 22px; }
+    .pagebreak { page-break-before: always; }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <h1>City Delivery Services</h1>
+    <h2 style="color:white;border:0;margin:0;padding:0">Partner Delivery API Guide</h2>
+    <p>Version: v1</p>
+    <p>Purpose: Secure server-to-server access to approved delivery and rider information.</p>
+  </section>
+
+  <div class="notice"><strong>Important:</strong> This document intentionally does not contain the live API secret. Replace <code>&lt;PARTNER_API_KEY&gt;</code> with the secret shared privately by City Delivery Services.</div>
+
+  <h2>1. Base URL</h2>
+  <pre>https://city-delivery-be.vercel.app/api/partner/v1</pre>
+  <p>All requests use HTTPS and return JSON.</p>
+
+  <h2>2. Authentication</h2>
+  <p>Send the partner key on every request using the <code>x-api-key</code> header.</p>
+  <pre>x-api-key: &lt;PARTNER_API_KEY&gt;
+Accept: application/json</pre>
+  <p>The partner key is separate from the admin key, rider login tokens, database credentials, and Karpagam integration credentials. It is read-only and should be stored only in the partner's backend environment variables.</p>
+
+  <h2>3. Available endpoints</h2>
+  <table>
+    <tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr>
+    <tr><td class="method">GET</td><td><code>/</code></td><td>Returns API name, version and endpoint list.</td></tr>
+    <tr><td class="method">GET</td><td><code>/deliveries</code></td><td>Returns recent delivery records.</td></tr>
+    <tr><td class="method">GET</td><td><code>/deliveries/:deliveryId</code></td><td>Returns one delivery by internal delivery ID or external order ID.</td></tr>
+    <tr><td class="method">GET</td><td><code>/riders</code></td><td>Returns active, approved riders with operational contact and vehicle details.</td></tr>
+    <tr><td class="method">GET</td><td><code>/riders/:riderId</code></td><td>Returns one active, approved rider.</td></tr>
+  </table>
+
+  <h2>4. Test the connection</h2>
+  <pre>curl "https://city-delivery-be.vercel.app/api/partner/v1" \
+  -H "x-api-key: &lt;PARTNER_API_KEY&gt;"</pre>
+  <p>Successful response:</p>
+  <pre>{
+  "success": true,
+  "name": "City Delivery Services Partner API",
+  "version": "v1",
+  "endpoints": { ... }
+}</pre>
+
+  <h2>5. Fetch deliveries</h2>
+  <pre>curl "https://city-delivery-be.vercel.app/api/partner/v1/deliveries?limit=25" \
+  -H "x-api-key: &lt;PARTNER_API_KEY&gt;"</pre>
+  <h3>Supported query parameters</h3>
+  <table>
+    <tr><th>Parameter</th><th>Example</th><th>Description</th></tr>
+    <tr><td><code>limit</code></td><td><code>25</code></td><td>Number of records. Minimum 1, maximum 100. Default 25.</td></tr>
+    <tr><td><code>status</code></td><td><code>OUT_FOR_DELIVERY</code></td><td>Filters by delivery order status.</td></tr>
+    <tr><td><code>updated_since</code></td><td><code>2026-12-23T00:00:00.000Z</code></td><td>Returns records updated after this ISO-8601 timestamp.</td></tr>
+  </table>
+  <p>Example:</p>
+  <pre>GET /deliveries?status=OUT_FOR_DELIVERY&amp;updated_since=2026-12-23T00:00:00.000Z&amp;limit=50</pre>
+
+  <h2>6. Delivery response fields</h2>
+  <pre>{
+  "success": true,
+  "data": [
+    {
+      "deliveryId": "65f...",
+      "internalOrderId": "KCS-20261223-ABC123",
+      "externalOrderId": "KM17120",
+      "status": "OUT_FOR_DELIVERY",
+      "externalStatus": "out_for_delivery",
+      "assignmentStatus": "ASSIGNED",
+      "customer": {
+        "name": "Customer Name",
+        "phone": "+91XXXXXXXXXX"
+      },
+      "deliveryAddress": {
+        "address": "Delivery address",
+        "area": "Area",
+        "city": "Vellore",
+        "pincode": "632001",
+        "landmark": "Near landmark",
+        "instructions": "Call on arrival"
+      },
+      "deliveryLocation": {
+        "latitude": 12.97,
+        "longitude": 79.16,
+        "mapsUrl": "..."
+      },
+      "branch": { "name": "Main Branch", "pickupAddress": "..." },
+      "toCollect": 1230,
+      "payment": { "method": "COD", "status": "PENDING" },
+      "rider": {
+        "riderId": "CDS-RIDER-001",
+        "name": "Rider Name",
+        "mobile": "+91XXXXXXXXXX",
+        "vehicleType": "TWO_WHEELER",
+        "vehicleRegistrationNumber": "TN XX XX 0000",
+        "active": true,
+        "status": "Approved"
+      },
+      "assignedAt": "2026-12-23T08:00:00.000Z",
+      "pickupTime": null,
+      "deliveryTime": null,
+      "deliveryDurationMinutes": null,
+      "createdAt": "2026-12-23T07:30:00.000Z",
+      "updatedAt": "2026-12-23T08:00:00.000Z"
+    }
+  ],
+  "meta": { "count": 1, "limit": 25, "updatedSince": null }
+}</pre>
+
+  <div class="pagebreak"></div>
+  <h2>7. Fetch one delivery</h2>
+  <pre>curl "https://city-delivery-be.vercel.app/api/partner/v1/deliveries/KM17120" \
+  -H "x-api-key: &lt;PARTNER_API_KEY&gt;"</pre>
+  <p>The identifier may be the delivery MongoDB ID or the partner's external order ID.</p>
+
+  <h2>8. Fetch riders</h2>
+  <pre>curl "https://city-delivery-be.vercel.app/api/partner/v1/riders" \
+  -H "x-api-key: &lt;PARTNER_API_KEY&gt;"</pre>
+  <p>Only active and approved riders are returned. Rider records contain:</p>
+  <ul>
+    <li>Rider ID and name</li>
+    <li>Mobile number</li>
+    <li>Vehicle type and registration number</li>
+    <li>Active and approval status</li>
+  </ul>
+  <p>The API never returns passwords, bank details, Aadhaar/PAN details, identity documents, or private admin fields.</p>
+
+  <h2>9. HTTP responses</h2>
+  <table>
+    <tr><th>Status</th><th>Meaning</th></tr>
+    <tr><td><code>200</code></td><td>Request succeeded.</td></tr>
+    <tr><td><code>401</code></td><td>Missing or incorrect <code>x-api-key</code>.</td></tr>
+    <tr><td><code>404</code></td><td>Delivery or rider was not found.</td></tr>
+    <tr><td><code>429</code></td><td>Rate limit exceeded. Retry later.</td></tr>
+    <tr><td><code>503</code></td><td>Partner API key is not configured on the server.</td></tr>
+  </table>
+
+  <h2>10. Security rules</h2>
+  <div class="safe"><strong>Use the partner API only from a backend server.</strong> Never place the key in JavaScript delivered to a browser, a mobile app, screenshots, public Git repositories, or client-side environment variables.</div>
+  <ul>
+    <li>Keep the key in the client's server environment, for example <code>PARTNER_API_KEY</code>.</li>
+    <li>Send the key through a secure secret-sharing service such as 1Password or Bitwarden.</li>
+    <li>Do not share <code>ADMIN_API_KEY</code>, <code>RIDER_SENSITIVE_API_KEY</code>, <code>MONGO_URI</code>, SMTP credentials, or <code>KARPAGAM_API_KEY</code>.</li>
+    <li>Rotate the partner key immediately if it is exposed.</li>
+    <li>Use the <code>updated_since</code> parameter for polling instead of repeatedly downloading all records.</li>
+  </ul>
+
+  <h2>11. Deployment checklist</h2>
+  <ol>
+    <li>Add <code>PARTNER_API_KEY</code> to the backend deployment environment variables.</li>
+    <li>Use the same secret in the client's backend environment.</li>
+    <li>Redeploy the backend after adding the variable.</li>
+    <li>Test <code>GET /api/partner/v1</code> with the <code>x-api-key</code> header.</li>
+    <li>Test <code>GET /api/partner/v1/deliveries</code> and <code>GET /api/partner/v1/riders</code>.</li>
+    <li>Remove the key from chat messages or documents after securely storing it.</li>
+  </ol>
+  <p class="small">City Delivery Services Partner API · Read-only operational integration · Do not distribute the live secret with this document.</p>
+</body>
+</html>
