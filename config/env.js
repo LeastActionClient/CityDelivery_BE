@@ -42,6 +42,7 @@ const env = {
     folder: process.env.CLOUDINARY_FOLDER || 'city-delivery-services/requests',
   },
   adminApiKey: process.env.ADMIN_API_KEY,
+  partnerApiKey: process.env.PARTNER_API_KEY,
   supermarketSecretsKey: process.env.SUPERMARKET_SECRETS_KEY || process.env.ADMIN_API_KEY,
   karpagam: {
     baseUrl: process.env.KARPAGAM_API_BASE_URL || 'https://qrvdilvltizqohwczhgk.supabase.co/functions/v1/partner_api',

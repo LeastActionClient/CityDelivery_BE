@@ -18,6 +18,7 @@ const supermarketRoutes = require('./routes/supermarketRoutes');
 const supermarketIntegrationRoutes = require('./routes/supermarketIntegrationRoutes');
 const supermarketController = require('./controllers/supermarketController');
 const siteRoutes = require('./routes/siteRoutes');
+const partnerRoutes = require('./routes/partnerRoutes');
 
 const app = express();
 
@@ -87,6 +88,7 @@ app.use('/api/franchises', franchiseRoutes);
 app.use('/api/admin', franchiseAdminRoutes);
 app.use('/api/admin', siteAdminRoutes);
 app.use('/api/site', siteRoutes);
+app.use('/api/partner/v1', partnerRoutes);
 app.use('/api/supermarket', supermarketRoutes);
 app.use('/api/integrations/supermarket', supermarketIntegrationRoutes);
 
